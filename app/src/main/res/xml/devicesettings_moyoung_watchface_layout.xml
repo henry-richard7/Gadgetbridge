@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <PreferenceScreen
+        android:icon="@drawable/ic_watchface"
+        android:key="screen_moyoung_watchface_layout"
+        android:persistent="false"
+        android:summary="@string/pref_watch_face_layout_summary"
+        android:title="@string/pref_watch_face_layout">
+
+        <!-- workaround for missing toolbar -->
+        <PreferenceCategory android:title="@string/pref_watch_face_layout" />
+
+        <ListPreference
+            android:defaultValue="1"
+            android:entries="@array/pref_moyoung_watch_face_time_position"
+            android:entryValues="@array/pref_moyoung_watch_face_time_position_values"
+            android:icon="@drawable/ic_timer"
+            android:key="moyoung_watch_face_layout_time_position"
+            android:title="@string/pref_watch_face_time_position"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="1"
+            android:entries="@array/pref_moyoung_watch_face_content"
+            android:entryValues="@array/pref_moyoung_watch_face_content_values"
+            android:icon="@drawable/ic_widgets"
+            android:key="moyoung_watch_face_layout_top_content"
+            android:title="@string/pref_watch_face_top_content"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:defaultValue="4"
+            android:entries="@array/pref_moyoung_watch_face_content"
+            android:entryValues="@array/pref_moyoung_watch_face_content_values"
+            android:icon="@drawable/ic_widgets"
+            android:key="moyoung_watch_face_layout_bottom_content"
+            android:title="@string/pref_watch_face_bottom_content"
+            app:useSimpleSummaryProvider="true" />
+
+        <com.jaredrummler.android.colorpicker.MaterialColorPreferenceCompat
+            android:defaultValue="@android:color/white"
+            android:icon="@drawable/ic_paint"
+            android:key="moyoung_watch_face_layout_text_color"
+            android:title="@string/pref_watch_face_text_color"
+            app:cpv_allowCustom="true"
+            app:cpv_allowPresets="true"
+            app:cpv_dialogTitle="@string/pref_watch_face_text_color"
+            app:cpv_showAlphaSlider="false" />
+
+    </PreferenceScreen>
+</androidx.preference.PreferenceScreen>
