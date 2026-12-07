@@ -64,6 +64,9 @@
 * Huawei: Sync altitude data (no UI)
 * ID115: Add alarms
 * Mi Band 6: Improve workout details parsing
+* MoYoung: Add Type C watch face installation support (Fire-Boltt Beast Pro / BSW016)
+* MoYoung: Add online Da Fit watch face store browser and downloader
+* MoYoung: Add custom Type C watch face designer with photo backgrounds, widgets, and saved presets
 * Nothing Ear/CMF Buds: Add noise control quick actions
 * Pebble: Add SpO2 support
 * Pebble: Fix connection sequence number reset
@@ -1431,7 +1434,7 @@
 * Restore sleep balance on weekly and monthly charts
 * Test device: Add dummy activities
 * Workout page: Add colors to HR zones
-* Xiaomi Smart Band 8 Active: Fix freestyle and walking workout parsing 
+* Xiaomi Smart Band 8 Active: Fix freestyle and walking workout parsing
 * Xiaomi Smart Band 9: Fix outdoor cycling parsing
 * Xiaomi SPPv2: Fix message processing getting stuck after exception
 * Xiaomi-protobuf: Add resting heart rate
@@ -1685,7 +1688,7 @@
 * Fossil/Skagen Hybrids: Mark device busy and show transfer notification while syncing
 * Huami/Zepp OS: Fix activity sync getting stuck sometimes
 * Mi Band 1/2: Fix vibration settings preference screens
-* Huawei: Add cycling workout type 
+* Huawei: Add cycling workout type
 * Huawei: Add smart wakeup interval
 * Pebble: Fix pairing with LE counterpart
 * Xiaomi Watch S1 Pro: Add temperature charts
@@ -1846,7 +1849,7 @@
 * Bangle.js: Improve file downloads
 * Bangle.js: Fix app interfaces
 * Allow text to be shared to devices
-* Fix connection to some Amazfit devices 
+* Fix connection to some Amazfit devices
 
 #### 0.76.0
 * Upgrade UI to Material 3 and add dynamic colors theme
@@ -2071,7 +2074,7 @@
 * Flipper Zero: fetch firmware version from flipper
 * Fossil Hybrid HR: Correctly initialize watchface after reset or crash
 * Fossil Hybrid HR: Set OpenTracks track category and icon to workout type selected on watch
-* Fossil Hybrid HR: Allow flick_away as custom event and add move_hands event 
+* Fossil Hybrid HR: Allow flick_away as custom event and add move_hands event
 * InfiniTime: Add weather support
 * Amazfit Neo: Fix world clock
 * Amazfit Neo: Fix long caller name display
@@ -2468,7 +2471,7 @@
 
 #### 0.54.0
 * Initial support for Amazfit X
-* Fix missing menu items for GTS 2 Mini (some improvements also for other GTR2/GTS2 models) 
+* Fix missing menu items for GTS 2 Mini (some improvements also for other GTR2/GTS2 models)
 * Amazfit GTS2e: Fix broken support
 
 #### 0.53.0
@@ -2758,7 +2761,7 @@
 * Skip service scan if supported device could be recognized without UUIDs during discovery
 
 #### Version 0.36.2
-* Amazfit Bip: Untested support for Lite variant 
+* Amazfit Bip: Untested support for Lite variant
 * Force Lineage OS to ask for permission when Trust is used to fix non-working incoming calls
 * Charts: List multiple sleep sessions per day
 
@@ -2856,7 +2859,7 @@
 
 #### Version 0.32.0
 * Initial support for Casio GB-6900B
-* Increase number of alarms and store them per-device 
+* Increase number of alarms and store them per-device
 * Support factory reset in debug activity (Mi Band 1/2/3, Bip, Cor)
 * Filter out Unicode control sequences (fixes problems with Telegram and probably others)
 * Fix endless loop resulting in OOM when RTL support is enabled
@@ -2899,11 +2902,11 @@
 * Mi Band 3: Allow enabling the "Workout" menu item
 * Mi Band 3: Support for night mode configuration
 * Huami devices: fix seldom activity/sports synchronization problem (#1264)
-* Preferences: Make minimum heart rate configurable (lower values will be disregarded) 
+* Preferences: Make minimum heart rate configurable (lower values will be disregarded)
 * Preferences: Configure minimum time between notifications
 * Preferences: Group language settings
 * Attempt to fix BLE connection issues on Samsung S devices
-* Week sleep and steps charts: display balance (actual value vs. desired value) 
+* Week sleep and steps charts: display balance (actual value vs. desired value)
 * Live Activity: show current/maximum heart rate, display minute steps and total steps and more improvements
 * Live Activity: fix discrepancy between number of steps in Gadgetbridge and wearable device
 * Fix missing caller ID for incoming calls on Android 9
@@ -3192,7 +3195,7 @@
 * Mi Band 2: Support wrist rotation to switch info setting
 * Mi Band 2: Support goal notification setting
 * Mi Band 2: Support do not disturb setting
-* Mi Band 2: Support inactivity warning setting 
+* Mi Band 2: Support inactivity warning setting
 
 #### Version 0.19.3
 * Pebble: Fix crash when calendar access permission has been denied
@@ -3393,7 +3396,7 @@
 * Mi Band 2: Initial support for heart rate readings (Debug activity only)
 * Mi Band 2: Support disabled alarms
 * Attempt to fix spurious device discovery problems
-* Correctly recognize Toffeed, Slimsocial and MaterialFBook as Facebook notification sources 
+* Correctly recognize Toffeed, Slimsocial and MaterialFBook as Facebook notification sources
 
 #### Version 0.13.6
 * Mi Band 2: Support for multiple alarms (3 at the moment)
@@ -3445,7 +3448,7 @@
 * Remove special handling for Conversations notifications since upstream dropped special pebble support
 
 #### Version 0.12.0 (release withdrawn)
-* NB: User action needed to migrate existing data! 
+* NB: User action needed to migrate existing data!
 * Store activity data per device and provider to allow multiple devices of the same kind with separate data. Migration is available, except for Pebble Misfit data. Existing data from multiple devices of the same kind (eg. multiple Mi Bands) will get merged while importing.
 * In Control Center, display known devices even when Bluetooth is off
 * In Control center, new menu point to launch the new "Database management" activity
@@ -3583,7 +3586,7 @@
 * Pebble: Support Pebble Health: steps/activity data are stored correctly. Sleep time is considered as light sleep. Deep sleep is discarded. The pebble will send data where it seems appropriate, there is no action to perform on the watch for this to happen.
 * Pebble: Fix support for newer version of morpheuz (>=3.3?)
 * Pebble: Allow to select the preferred activity tracker via settings activity (Health, Misfit, Morpheuz)
-* Pebble: Fix wrong(previous) contact being displayed on the pebble 
+* Pebble: Fix wrong(previous) contact being displayed on the pebble
 * Mi Band: improvements to pairing and connecting
 * Fix a problem related to shared preferences storage of activity settings
 * Very basic support Android 6 runtime permission
@@ -3612,7 +3615,7 @@
 * Pebble: Fix regression which freezes Gadgetbridge when disconnecting via long-press menu
 
 #### Version 0.7.0
-* Read upcoming events (up to 7 days in the future). Requires READ_CALENDAR permission 
+* Read upcoming events (up to 7 days in the future). Requires READ_CALENDAR permission
 * Fix double SMS on Sony Android and Android 6.0
 * Pebble: Support replying to SMS form the watch (canned replies)
 * Pebble: Allow installing apps compiled with SDK 2.x also on the basalt platform (Time, Time Steel)
@@ -3624,7 +3627,7 @@
 * Some new and updated icons
 
 #### Version 0.6.9
-* Pebble: Store app details in pbw-cache and display them in app manager on firmware 3.x 
+* Pebble: Store app details in pbw-cache and display them in app manager on firmware 3.x
 * Pebble: Increase maximum notification body length from 255 to 512 bytes on firmware 3.x
 * Pebble: Support installing .pbl (language files) on firmware 3.x
 * Pebble: Correct setting the timezone on firmware 3.x (pebble expects the "ID" eg. Europe/Berlin)
@@ -3639,8 +3642,8 @@
 #### Version 0.6.8
 * Mi Band: support for Firmware upgrade/downgrade on Mi Band 1A (white LEDs, no heartrate sensor)
 * Pebble: fix regression in 0.6.7 when installing pbw/pbz files from content providers (eg. download manager)
-* Pebble: fix installation of pbw files on firmware 3.x when using content providers (eg. download manager)   
-* Pebble: fix crash on firmware 3.x when pebble requests a pbw that is not in Gadgetbridge's cache 
+* Pebble: fix installation of pbw files on firmware 3.x when using content providers (eg. download manager)
+* Pebble: fix crash on firmware 3.x when pebble requests a pbw that is not in Gadgetbridge's cache
 + Treat Signal notifications as chat notifications
 * Fix crash when contacts cannot be read on Android 6.0 (non-granted permissions)
 
