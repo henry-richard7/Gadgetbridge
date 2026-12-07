@@ -74,4 +74,34 @@ public class FireBolttBeastProCoordinator extends AbstractMoyoungDeviceCoordinat
     public boolean supportsWatchFaceLayout() {
         return true;
     }
+
+    @Override
+    public boolean supportsTypeCWatchFaceInstall() {
+        return true;
+    }
+
+    @Override
+    public byte getCustomWatchFaceSlot() {
+        return MoyoungConstants.CUSTOM_WATCH_FACE_SLOT_BSW016;
+    }
+
+    @Override
+    public int getWatchFaceWidth() {
+        return 240;
+    }
+
+    @Override
+    public int getWatchFaceHeight() {
+        return 280;
+    }
+
+    @Override
+    public int getWatchFacePreviewWidth() {
+        return 140;
+    }
+
+    @Override
+    public int getWatchFacePreviewHeight() {
+        return 163;
+    }
 }

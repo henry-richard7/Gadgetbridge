@@ -301,7 +301,10 @@ public class MoyoungConstants {
     public static final byte CMD_QUERY_REMINDERS_TO_MOVE_PERIOD = -125;             //     {} -> {period, steps, start_hour, end_hour}
     public static final byte CMD_SET_REMINDERS_TO_MOVE_PERIOD = 115;                //     {period, steps, start_hour, end_hour}
 
-    public static final byte CMD_QUERY_SUPPORT_WATCH_FACE = -124;                   // (*) {} -> {count >> 8, count, ...}
+    public static final byte CMD_QUERY_SUPPORT_WATCH_FACE = -124;                   // (*) {} -> {displayed >> 8, displayed, tplId1, tplId2, ...}
+    public static final byte CMD_QUERY_STORAGE_A = 0x5A;                            //     {0x08} -> {0x08, free_bytes_u32_le}
+    public static final byte CMD_QUERY_STORAGE_B = (byte) 0xB7;                     //     {0x06} -> {0x06, free_kb_u32_le} | {0x0A, 0x03} -> {0x0A, 0x03, free_kb_u32_le}
+    public static final long DEFAULT_WATCH_FACE_MAX_SIZE = 1048576L;                //     1 MiB fallback when free storage cannot be queried
 
     public static final byte CMD_QUERY_PSYCHOLOGICAL_PERIOD = -123;                 // (*) {} -> ??? (too lazy to check, sorry :P)
     public static final byte CMD_SET_PSYCHOLOGICAL_PERIOD = 117;                    // (*) {encodeConfiguredReminders(info), 15, info.getPhysiologcalPeriod(), info.getMenstrualPeriod(), info.startDate.get(Calendar.MONTH), info.startDate.get(Calendar.DATE), info.getReminderHour(), info.getReminderMinute(), info.getReminderHour(), info.getReminderMinute(), info.getReminderHour(), info.getReminderMinute(), info.getReminderHour(), info.getReminderMinute()}
@@ -319,6 +322,57 @@ public class MoyoungConstants {
     // no idea what this does
     public static final byte CMD_QUERY_BREATHING_LIGHT = -120;                      //     {} -> {value}
     public static final byte CMD_SET_BREATHING_LIGHT = 120;                         //     {enabled ? 1 : 0}
+
+    // Watch face file transfer (Type C via fid 0x74)
+    public static final byte CMD_FILE_TRANSFER_ACK = 100;                           //     0x64 (same opcode as CMD_NOTIFY_WEATHER_CHANGE when transferring)
+    public static final byte CMD_FILE_TRANSFER_WATCHFACE = 116;                     //     0x74 {size_u32_be} / {chunk_u16_be} / {0xFF, 0xFF, crc_u16_be} / {0, 0, 0, 0}
+    public static final byte CMD_FILE_TRANSFER_BLOCK_SIZE = (byte) 0xBA;            //     {?, block_units_u16_be} -> blockSize = units * 256
+
+    public static final int TYPE_C_HEADER_SIZE = 1900;
+    public static final int TYPE_C_FILE_ID = 0x81;
+    public static final int TYPE_C_MAX_ELEMENTS = 39;
+    public static final int TYPE_C_MAX_BLOBS = 250;
+    public static final int TYPE_C_ELEMENT_BACKGROUND = 0x01;
+    public static final int TYPE_C_ELEMENT_MONTH_NAME = 0x10;
+    public static final int TYPE_C_ELEMENT_MONTH_NUM = 0x11;
+    public static final int TYPE_C_ELEMENT_YEAR = 0x12;
+    public static final int TYPE_C_ELEMENT_DAY_NUM = 0x30;
+    public static final int TYPE_C_ELEMENT_TIME_H1 = 0x40;
+    public static final int TYPE_C_ELEMENT_TIME_H2 = 0x41;
+    public static final int TYPE_C_ELEMENT_TIME_M1 = 0x43;
+    public static final int TYPE_C_ELEMENT_TIME_M2 = 0x44;
+    public static final int TYPE_C_ELEMENT_TIME_AM = 0x45;
+    public static final int TYPE_C_ELEMENT_TIME_PM = 0x46;
+    public static final int TYPE_C_ELEMENT_DAY_NAME = 0x60;
+    public static final int TYPE_C_ELEMENT_STEPS = 0x62;
+    public static final int TYPE_C_ELEMENT_STEPS_CA = 0x63;
+    public static final int TYPE_C_ELEMENT_STEPS_RA = 0x64;
+    public static final int TYPE_C_ELEMENT_HR = 0x65;
+    public static final int TYPE_C_ELEMENT_HR_CA = 0x66;
+    public static final int TYPE_C_ELEMENT_HR_RA = 0x67;
+    public static final int TYPE_C_ELEMENT_KCAL = 0x68;
+    public static final int TYPE_C_ELEMENT_STEPS_PROGBAR = 0x70;
+    public static final int TYPE_C_ELEMENT_STEPS_GOAL = 0x76;
+    public static final int TYPE_C_ELEMENT_HR_PROGBAR = 0x80;
+    public static final int TYPE_C_ELEMENT_KCAL_PROGBAR = 0x90;
+    public static final int TYPE_C_ELEMENT_KCAL_B_CA = 0x93;
+    public static final int TYPE_C_ELEMENT_KCAL_B_RA = 0x94;
+    public static final int TYPE_C_ELEMENT_DIST_PROGBAR = 0xA0;
+    public static final int TYPE_C_ELEMENT_DIST = 0xA2;
+    public static final int TYPE_C_ELEMENT_DIST_CA = 0xA3;
+    public static final int TYPE_C_ELEMENT_DIST_RA = 0xA4;
+    public static final int TYPE_C_ELEMENT_DIST_KM = 0xA5;
+    public static final int TYPE_C_ELEMENT_DIST_MI = 0xA6;
+    public static final int TYPE_C_ELEMENT_BTLINK_UP = 0xC0;
+    public static final int TYPE_C_ELEMENT_BTLINK_DOWN = 0xC1;
+    public static final int TYPE_C_ELEMENT_BATT = 0xD2;
+    public static final int TYPE_C_ELEMENT_BATT_CA = 0xD3;
+    public static final int TYPE_C_ELEMENT_BATT_RA = 0xD4;
+    public static final int TYPE_C_ELEMENT_WEATHER_TEMP = 0xD7;
+    public static final int TYPE_C_ELEMENT_WEATHER_TEMP_CA = 0xD8;
+    public static final int TYPE_C_ELEMENT_WEATHER_TEMP_RA = 0xD9;
+    public static final int TYPE_C_ELEMENT_SEPARATOR = 0xF0;
+    public static final byte CUSTOM_WATCH_FACE_SLOT_BSW016 = 6;
 
     public static final byte TRAINING_TYPE_WALK = 0;
     public static final byte TRAINING_TYPE_RUN = 1;
@@ -537,6 +591,8 @@ public class MoyoungConstants {
 
 
     public static final String PREF_MOYOUNG_WATCH_FACE = "moyoung_watch_face";
+    public static final String PREF_MOYOUNG_WATCH_FACE_STORE = "moyoung_watch_face_store";
+    public static final String PREF_MOYOUNG_WATCH_FACE_DESIGNER = "moyoung_watch_face_designer";
     public static final String PREF_MOYOUNG_WATCH_FACE_LAYOUT_TIME_POSITION = "moyoung_watch_face_layout_time_position";
     public static final String PREF_MOYOUNG_WATCH_FACE_LAYOUT_TOP_CONTENT = "moyoung_watch_face_layout_top_content";
     public static final String PREF_MOYOUNG_WATCH_FACE_LAYOUT_BOTTOM_CONTENT = "moyoung_watch_face_layout_bottom_content";

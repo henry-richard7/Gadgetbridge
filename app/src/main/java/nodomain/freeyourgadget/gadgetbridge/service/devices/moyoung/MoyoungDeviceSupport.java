@@ -21,12 +21,14 @@ import android.bluetooth.BluetoothGattCharacteristic;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.format.DateFormat;
 import android.util.Pair;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
@@ -76,6 +78,8 @@ import nodomain.freeyourgadget.gadgetbridge.devices.MoyoungSpo2SampleProvider;
 import nodomain.freeyourgadget.gadgetbridge.devices.MoyoungStressSampleProvider;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.AbstractMoyoungDeviceCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.MoyoungConstants;
+import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.MoyoungTypeCWatchFaceFile;
+import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.MoyoungWatchFaceStoreInfo;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.MoyoungWeatherForecast;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.MoyoungWeatherToday;
 import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.samples.MoyoungActivitySampleProvider;
@@ -156,6 +160,7 @@ public class MoyoungDeviceSupport extends AbstractBTLESingleDeviceSupport {
     private boolean findMyPhoneActive = false;
     private boolean takePhotoActive = false;
     private final Set<CalendarEvent> lastSync = new HashSet<>();
+    private long watchFaceMaxStorageKb = -1;
 
     public int getMtu() {
         return calcMaxWriteChunk(super.getMTU());
@@ -218,8 +223,19 @@ public class MoyoungDeviceSupport extends AbstractBTLESingleDeviceSupport {
         if (coordinator.supportsWatchFaceLayout()) {
             sendPacket(builder, MoyoungPacketOut.buildPacket(mtu, MoyoungConstants.CMD_QUERY_WATCH_FACE_LAYOUT, new byte[0]));
         }
+        if (coordinator.supportsTypeCWatchFaceInstall()) {
+            queryWatchFaceStoreInfo(builder, mtu);
+        }
 
         return builder;
+    }
+
+    private void queryWatchFaceStoreInfo(final TransactionBuilder builder, final int mtu) {
+        watchFaceMaxStorageKb = -1;
+        sendPacket(builder, MoyoungPacketOut.buildPacket(mtu, MoyoungConstants.CMD_QUERY_SUPPORT_WATCH_FACE, new byte[0]));
+        sendPacket(builder, MoyoungPacketOut.buildPacket(mtu, MoyoungConstants.CMD_QUERY_STORAGE_A, new byte[]{0x08}));
+        sendPacket(builder, MoyoungPacketOut.buildPacket(mtu, MoyoungConstants.CMD_QUERY_STORAGE_B, new byte[]{0x06}));
+        sendPacket(builder, MoyoungPacketOut.buildPacket(mtu, MoyoungConstants.CMD_QUERY_STORAGE_B, new byte[]{0x0A, 0x03}));
     }
 
     private AbstractMoyoungDeviceCoordinator getDeviceCoordinator() {
@@ -541,6 +557,29 @@ public class MoyoungDeviceSupport extends AbstractBTLESingleDeviceSupport {
             return true;
         }
 
+        if (packetType == MoyoungConstants.CMD_QUERY_SUPPORT_WATCH_FACE) {
+            MoyoungWatchFaceStoreInfo.SupportWatchFaceReply reply = MoyoungWatchFaceStoreInfo.parseSupportWatchFace(payload);
+            if (reply != null) {
+                LOG.info("Supported watch faces: displayed={}, tpls={}", reply.displayedFaceId, reply.getTplsCsv());
+                getDevice().setExtraInfo(AbstractMoyoungDeviceCoordinator.EXTRA_WATCH_FACE_DISPLAYED_ID, reply.displayedFaceId);
+                getDevice().setExtraInfo(AbstractMoyoungDeviceCoordinator.EXTRA_WATCH_FACE_TPLS, reply.getTplsCsv());
+                getDevice().sendDeviceUpdateIntent(getContext());
+            }
+            return true;
+        }
+
+        if (packetType == MoyoungConstants.CMD_QUERY_STORAGE_A || packetType == MoyoungConstants.CMD_QUERY_STORAGE_B) {
+            Long freeKb = MoyoungWatchFaceStoreInfo.decodeFreeStorageKb(packetType, payload);
+            if (freeKb != null) {
+                watchFaceMaxStorageKb = Math.max(watchFaceMaxStorageKb, freeKb);
+                long maxBytes = watchFaceMaxStorageKb * 1024L;
+                LOG.info("Watch face free storage: {} KiB ({} bytes)", watchFaceMaxStorageKb, maxBytes);
+                getDevice().setExtraInfo(AbstractMoyoungDeviceCoordinator.EXTRA_WATCH_FACE_MAX_SIZE, maxBytes);
+                getDevice().sendDeviceUpdateIntent(getContext());
+                return true;
+            }
+        }
+
         if (packetType == MoyoungConstants.CMD_QUERY_QUICK_VIEW) {
             LOG.info("AOD or Lift Wrist toggle changed to: {}", payload[0] == 0x00 ? "enabled" : "disabled");
             onReadConfigurationDone(getSetting("QUICK_VIEW"), payload[0], null);
@@ -648,7 +687,11 @@ public class MoyoungDeviceSupport extends AbstractBTLESingleDeviceSupport {
     private void handleDeviceInfo(DeviceInfo info) {
         LOG.warn("Device info: {}", info);
         versionCmd.hwVersion = info.getHardwareRevision();
-        versionCmd.fwVersion = info.getSoftwareRevision();
+        String fwVersion = info.getSoftwareRevision();
+        if (fwVersion == null || fwVersion.trim().isEmpty()) {
+            fwVersion = info.getFirmwareRevision();
+        }
+        versionCmd.fwVersion = fwVersion;
         handleGBDeviceEvent(versionCmd);
     }
 
@@ -1778,6 +1821,20 @@ public class MoyoungDeviceSupport extends AbstractBTLESingleDeviceSupport {
                 triggerSpo2Test(true);
                 break;
 
+            case AbstractMoyoungDeviceCoordinator.CONFIG_QUERY_WATCH_FACE_STORE_INFO:
+                try {
+                    TransactionBuilder builder = performInitialized("queryWatchFaceStoreInfo");
+                    if (getDeviceCoordinator().supportsDeviceInfoProfile()
+                            && (getDevice().getFirmwareVersion() == null || getDevice().getFirmwareVersion().trim().isEmpty())) {
+                        deviceInfoProfile.requestDeviceInfo(builder);
+                    }
+                    queryWatchFaceStoreInfo(builder, getMtu());
+                    builder.queue();
+                } catch (IOException e) {
+                    LOG.error("Error querying watch face store info: ", e);
+                }
+                break;
+
             case ActivityUser.PREF_USER_HEIGHT_CM:
             case ActivityUser.PREF_USER_WEIGHT_KG:
             case ActivityUser.PREF_USER_DATE_OF_BIRTH:
@@ -2229,6 +2286,55 @@ public class MoyoungDeviceSupport extends AbstractBTLESingleDeviceSupport {
         } catch (NumberFormatException e) {
             return defaultValue;
         }
+    }
+
+    @Override
+    public void onInstallApp(final Uri uri, @NonNull final Bundle options) {
+        final AbstractMoyoungDeviceCoordinator coordinator = getDeviceCoordinator();
+        if (!coordinator.supportsTypeCWatchFaceInstall()) {
+            LOG.warn("Watchface installation not supported for {}", getDevice());
+            broadcastWatchFaceInstallFailure(getContext().getString(R.string.fwapp_install_device_not_supported));
+            return;
+        }
+        final MoyoungTypeCWatchFaceFile watchFaceFile = new MoyoungTypeCWatchFaceFile(uri, getContext());
+        if (!watchFaceFile.isValid()) {
+            LOG.warn("Invalid MoYoung Type C watchface: {}", uri);
+            broadcastWatchFaceInstallFailure(getContext().getString(R.string.uploadwatchfaceoperation_failed));
+            return;
+        }
+        final int expectedWidth = coordinator.getWatchFaceWidth();
+        final int expectedHeight = coordinator.getWatchFaceHeight();
+        if (expectedWidth > 0 && expectedHeight > 0
+                && (watchFaceFile.getWidth() != expectedWidth || watchFaceFile.getHeight() != expectedHeight)) {
+            LOG.warn(
+                    "MoYoung Type C watchface resolution {}x{} does not match device {}x{}",
+                    watchFaceFile.getWidth(),
+                    watchFaceFile.getHeight(),
+                    expectedWidth,
+                    expectedHeight
+            );
+            broadcastWatchFaceInstallFailure(getContext().getString(R.string.watchface_resolution_doesnt_match));
+            return;
+        }
+        try {
+            new UploadWatchFaceOperation(
+                    this,
+                    watchFaceFile.getBytes(),
+                    watchFaceFile.getCrc16(),
+                    coordinator.getCustomWatchFaceSlot()
+            ).perform();
+        } catch (IOException e) {
+            LOG.error("Error uploading watchface: ", e);
+            broadcastWatchFaceInstallFailure(getContext().getString(R.string.uploadwatchfaceoperation_failed));
+        }
+    }
+
+    private void broadcastWatchFaceInstallFailure(@NonNull final String message) {
+        GB.updateInstallNotification(message, false, 0, getContext());
+        final LocalBroadcastManager broadcastManager = LocalBroadcastManager.getInstance(getContext());
+        broadcastManager.sendBroadcast(new Intent(GB.ACTION_SET_INFO_TEXT).putExtra(GB.DISPLAY_MESSAGE_MESSAGE, message));
+        broadcastManager.sendBroadcast(new Intent(GB.ACTION_SET_PROGRESS_TEXT).putExtra(GB.DISPLAY_MESSAGE_MESSAGE, message));
+        broadcastManager.sendBroadcast(new Intent(GB.ACTION_SET_FINISHED));
     }
 
     @Override

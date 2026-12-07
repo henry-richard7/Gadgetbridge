@@ -41,5 +41,12 @@ public class FireBolttBeastProCoordinatorTest {
         assertTrue(coordinator.supportsHeartRateStreaming());
         assertTrue(coordinator.supportsRemSleep(device));
         assertTrue(coordinator.supportsWatchFaceLayout());
+        assertTrue(coordinator.supportsTypeCWatchFaceInstall());
+        assertTrue(coordinator.supportsFlashing(device));
+        assertEquals(MoyoungConstants.CUSTOM_WATCH_FACE_SLOT_BSW016, coordinator.getCustomWatchFaceSlot());
+        assertEquals(240, coordinator.getWatchFaceWidth());
+        assertEquals(280, coordinator.getWatchFaceHeight());
+        assertEquals(140, coordinator.getWatchFacePreviewWidth());
+        assertEquals(163, coordinator.getWatchFacePreviewHeight());
     }
 }

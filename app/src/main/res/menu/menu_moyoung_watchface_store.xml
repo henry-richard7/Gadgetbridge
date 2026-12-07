@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/moyoung_store_search"
+        android:icon="@drawable/ic_search"
+        android:title="@string/moyoung_watch_face_store_search_hint"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="ifRoom|collapseActionView" />
+
+    <item
+        android:id="@+id/moyoung_store_designer"
+        android:icon="@drawable/ic_paint"
+        android:title="@string/moyoung_watch_face_designer_title"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/moyoung_store_refresh"
+        android:icon="@drawable/ic_refresh"
+        android:title="@string/retry"
+        app:showAsAction="ifRoom" />
+
+</menu>

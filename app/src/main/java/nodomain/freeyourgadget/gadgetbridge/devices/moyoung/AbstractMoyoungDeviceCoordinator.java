@@ -18,6 +18,8 @@ package nodomain.freeyourgadget.gadgetbridge.devices.moyoung;
 
 import android.bluetooth.le.ScanFilter;
 import android.content.Context;
+import android.net.Uri;
+import android.os.Bundle;
 import android.os.ParcelUuid;
 
 import androidx.annotation.NonNull;
@@ -32,6 +34,7 @@ import nodomain.freeyourgadget.gadgetbridge.GBApplication;
 import nodomain.freeyourgadget.gadgetbridge.activities.HeartRateDialog;
 import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCardAction;
+import nodomain.freeyourgadget.gadgetbridge.devices.InstallHandler;
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettings;
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsScreen;
 import nodomain.freeyourgadget.gadgetbridge.capabilities.HeartRateCapability;
@@ -68,46 +71,112 @@ import nodomain.freeyourgadget.gadgetbridge.service.devices.moyoung.MoyoungDevic
 public abstract class AbstractMoyoungDeviceCoordinator extends AbstractBLEDeviceCoordinator {
     /** Asks the watch to take a one-off blood oxygen measurement. */
     public static final String CONFIG_SPO2_MEASURE = "spo2_measure";
+    /** Asks the watch for template IDs and free storage needed by the watch face store. */
+    public static final String CONFIG_QUERY_WATCH_FACE_STORE_INFO = "query_watch_face_store_info";
     /** Holds the most recent blood oxygen reading, for as long as the device stays connected. */
     public static final String EXTRA_SPO2 = "spo2";
+    /** Comma-separated watch face template IDs returned by CMD_QUERY_SUPPORT_WATCH_FACE (0x84). */
+    public static final String EXTRA_WATCH_FACE_TPLS = "moyoung_watch_face_tpls";
+    /** Maximum watch face size in bytes reported by storage queries (0x5A / 0xB7). */
+    public static final String EXTRA_WATCH_FACE_MAX_SIZE = "moyoung_watch_face_max_size";
+    /** Currently displayed watch face ID returned by CMD_QUERY_SUPPORT_WATCH_FACE (0x84). */
+    public static final String EXTRA_WATCH_FACE_DISPLAYED_ID = "moyoung_watch_face_displayed_id";
 
     @Override
     public List<DeviceCardAction> getCustomActions() {
-        return Collections.singletonList(new DeviceCardAction() {
-            @NonNull
-            @Override
-            public String getId() {
-                return "moyoung_spo2";
-            }
+        return Arrays.asList(
+                new DeviceCardAction() {
+                    @NonNull
+                    @Override
+                    public String getId() {
+                        return "moyoung_spo2";
+                    }
 
-            @Override
-            public int getIcon(@NonNull final GBDevice device) {
-                return R.drawable.ic_spo2;
-            }
+                    @Override
+                    public int getIcon(@NonNull final GBDevice device) {
+                        return R.drawable.ic_spo2;
+                    }
 
-            @NonNull
-            @Override
-            public String getDescription(@NonNull final GBDevice device, @NonNull final Context context) {
-                return context.getString(R.string.controlcenter_get_spo2_measurement);
-            }
+                    @NonNull
+                    @Override
+                    public String getDescription(@NonNull final GBDevice device, @NonNull final Context context) {
+                        return context.getString(R.string.controlcenter_get_spo2_measurement);
+                    }
 
-            @Nullable
-            @Override
-            public String getLabel(@NonNull final GBDevice device, @NonNull final Context context) {
-                return (String) device.getExtraInfo(EXTRA_SPO2);
-            }
+                    @Nullable
+                    @Override
+                    public String getLabel(@NonNull final GBDevice device, @NonNull final Context context) {
+                        return (String) device.getExtraInfo(EXTRA_SPO2);
+                    }
 
-            @Override
-            public boolean isVisible(@NonNull final GBDevice device) {
-                return device.isInitialized();
-            }
+                    @Override
+                    public boolean isVisible(@NonNull final GBDevice device) {
+                        return device.isInitialized();
+                    }
 
-            @Override
-            public void onClick(@NonNull final GBDevice device, @NonNull final Context context) {
-                GBApplication.deviceService(device).onSendConfiguration(CONFIG_SPO2_MEASURE);
-                new HeartRateDialog(device, context, HeartRateDialog.Measurement.SPO2).show();
-            }
-        });
+                    @Override
+                    public void onClick(@NonNull final GBDevice device, @NonNull final Context context) {
+                        GBApplication.deviceService(device).onSendConfiguration(CONFIG_SPO2_MEASURE);
+                        new HeartRateDialog(device, context, HeartRateDialog.Measurement.SPO2).show();
+                    }
+                },
+                new DeviceCardAction() {
+                    @NonNull
+                    @Override
+                    public String getId() {
+                        return "moyoung_watchface_store";
+                    }
+
+                    @Override
+                    public int getIcon(@NonNull final GBDevice device) {
+                        return R.drawable.ic_store;
+                    }
+
+                    @NonNull
+                    @Override
+                    public String getDescription(@NonNull final GBDevice device, @NonNull final Context context) {
+                        return context.getString(R.string.moyoung_watch_face_store_title);
+                    }
+
+                    @Override
+                    public boolean isVisible(@NonNull final GBDevice device) {
+                        return device.isInitialized() && supportsTypeCWatchFaceInstall();
+                    }
+
+                    @Override
+                    public void onClick(@NonNull final GBDevice device, @NonNull final Context context) {
+                        context.startActivity(MoyoungWatchFaceStoreActivity.createIntent(context, device));
+                    }
+                },
+                new DeviceCardAction() {
+                    @NonNull
+                    @Override
+                    public String getId() {
+                        return "moyoung_watchface_designer";
+                    }
+
+                    @Override
+                    public int getIcon(@NonNull final GBDevice device) {
+                        return R.drawable.ic_paint;
+                    }
+
+                    @NonNull
+                    @Override
+                    public String getDescription(@NonNull final GBDevice device, @NonNull final Context context) {
+                        return context.getString(R.string.moyoung_watch_face_designer_title);
+                    }
+
+                    @Override
+                    public boolean isVisible(@NonNull final GBDevice device) {
+                        return device.isInitialized() && supportsTypeCWatchFaceInstall();
+                    }
+
+                    @Override
+                    public void onClick(@NonNull final GBDevice device, @NonNull final Context context) {
+                        context.startActivity(MoyoungWatchFaceDesignerActivity.createIntent(context, device));
+                    }
+                }
+        );
     }
 
     @NonNull
@@ -345,6 +414,49 @@ public abstract class AbstractMoyoungDeviceCoordinator extends AbstractBLEDevice
 
     public boolean supportsWatchFaceLayout() {
         return false;
+    }
+
+    public boolean supportsTypeCWatchFaceInstall() {
+        return false;
+    }
+
+    public byte getCustomWatchFaceSlot() {
+        return 0;
+    }
+
+    public int getWatchFaceWidth() {
+        return 0;
+    }
+
+    public int getWatchFaceHeight() {
+        return 0;
+    }
+
+    public int getWatchFacePreviewWidth() {
+        return 0;
+    }
+
+    public int getWatchFacePreviewHeight() {
+        return 0;
+    }
+
+    @Override
+    public boolean supportsFlashing(@NonNull final GBDevice device) {
+        return supportsTypeCWatchFaceInstall();
+    }
+
+    @Nullable
+    @Override
+    public InstallHandler findInstallHandler(
+            final Uri uri,
+            @NonNull final Bundle options,
+            @NonNull final Context context
+    ) {
+        if (!supportsTypeCWatchFaceInstall()) {
+            return null;
+        }
+        final MoyoungTypeCInstallHandler handler = new MoyoungTypeCInstallHandler(uri, context, this);
+        return handler.isValid() ? handler : null;
     }
 
     @Override

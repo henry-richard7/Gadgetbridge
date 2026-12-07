@@ -1238,6 +1238,18 @@
             android:exported="true" />
 
         <activity
+            android:name=".devices.moyoung.MoyoungWatchFaceStoreActivity"
+            android:exported="false"
+            android:label="@string/moyoung_watch_face_store_title"
+            android:parentActivityName=".activities.ControlCenterv2" />
+
+        <activity
+            android:name=".devices.moyoung.MoyoungWatchFaceDesignerActivity"
+            android:exported="false"
+            android:label="@string/moyoung_watch_face_designer_title"
+            android:parentActivityName=".activities.ControlCenterv2" />
+
+        <activity
             android:name=".activities.GpxReceiverActivity"
             android:label="@string/gpx_receiver_activity_title"
             android:screenOrientation="portrait"

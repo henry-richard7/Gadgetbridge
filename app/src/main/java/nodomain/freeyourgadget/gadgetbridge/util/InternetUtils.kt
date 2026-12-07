@@ -52,6 +52,33 @@ import javax.net.ssl.X509TrustManager
  */
 data class StringResponse(val statusCode: Int?, val body: String?)
 
+/**
+ * Result of an HTTP GET request whose body is read as raw bytes. [statusCode] and [bytes] are
+ * both null when the request failed before receiving a valid response.
+ */
+data class BinaryResponse(
+    val statusCode: Int?,
+    val bytes: ByteArray?,
+    val errorReason: String? = null,
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+        other as BinaryResponse
+        if (statusCode != other.statusCode) return false
+        if (!bytes.contentEquals(other.bytes)) return false
+        if (errorReason != other.errorReason) return false
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = statusCode ?: 0
+        result = 31 * result + (bytes?.contentHashCode() ?: 0)
+        result = 31 * result + (errorReason?.hashCode() ?: 0)
+        return result
+    }
+}
+
 class InternetUtils {
 
     companion object {
@@ -162,6 +189,46 @@ class InternetUtils {
                 LOG.error("Error while parsing JSON response", e)
                 onError(GBApplication.getContext().getString(R.string.toast_error_unexpected_response))
                 return null
+            }
+        }
+
+        /**
+         * Performs an HTTP GET request returning the HTTP status code and raw response bytes.
+         * When the request fails before receiving an HTTP response, both [BinaryResponse.statusCode]
+         * and [BinaryResponse.bytes] are null and [BinaryResponse.errorReason] (and [onError])
+         * carry a localized, user-facing failure reason.
+         */
+        @JvmOverloads
+        fun doBinaryGet(
+            uri: Uri,
+            requestHeaders: Map<String, String> = emptyMap(),
+            allowInsecure: Boolean = false,
+            onError: (reason: String) -> Unit = {},
+        ): BinaryResponse {
+            return try {
+                val response: WebResourceResponse? = if (GBApplication.hasDirectInternetAccess()) {
+                    directRequest(uri, "GET", requestHeaders, null, allowInsecure)
+                } else {
+                    InternetHelperSingleton.send(
+                        uri,
+                        HttpRequest.Method.GET,
+                        headersWithUserAgent(requestHeaders),
+                        null,
+                        allowInsecure,
+                    )
+                }
+                if (response == null) {
+                    val reason = networkFailureReason(null)
+                    onError(reason)
+                    return BinaryResponse(null, null, reason)
+                }
+                val bytes = response.data?.use { it.readBytes() } ?: ByteArray(0)
+                BinaryResponse(response.statusCode, bytes, null)
+            } catch (e: Exception) {
+                LOG.error("Binary GET request to $uri failed: ", e)
+                val reason = networkFailureReason(e)
+                onError(reason)
+                BinaryResponse(null, null, reason)
             }
         }
 

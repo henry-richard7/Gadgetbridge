@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/moyoung_designer_save_preset"
+        android:icon="@drawable/ic_save"
+        android:title="@string/moyoung_watch_face_designer_save_preset"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/moyoung_designer_load_preset"
+        android:icon="@drawable/ic_folder"
+        android:title="@string/moyoung_watch_face_designer_load_preset"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/moyoung_designer_export"
+        android:icon="@drawable/ic_file_upload"
+        android:title="@string/moyoung_watch_face_designer_export"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/moyoung_designer_reset_positions"
+        android:icon="@drawable/ic_tune"
+        android:title="@string/moyoung_watch_face_designer_reset_positions"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/moyoung_designer_reset"
+        android:icon="@drawable/ic_refresh"
+        android:title="@string/moyoung_watch_face_designer_reset"
+        app:showAsAction="never" />
+
+</menu>

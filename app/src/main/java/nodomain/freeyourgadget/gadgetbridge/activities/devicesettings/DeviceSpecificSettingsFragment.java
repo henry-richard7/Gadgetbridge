@@ -118,6 +118,10 @@ import nodomain.freeyourgadget.gadgetbridge.capabilities.password.PasswordCapabi
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCoordinator;
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceManager;
 import nodomain.freeyourgadget.gadgetbridge.devices.cards.DeviceCardLayout;
+import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.AbstractMoyoungDeviceCoordinator;
+import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.MoyoungConstants;
+import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.MoyoungWatchFaceDesignerActivity;
+import nodomain.freeyourgadget.gadgetbridge.devices.moyoung.MoyoungWatchFaceStoreActivity;
 import nodomain.freeyourgadget.gadgetbridge.devices.huami.HuamiConst;
 import nodomain.freeyourgadget.gadgetbridge.devices.miband.MiBandConst;
 import nodomain.freeyourgadget.gadgetbridge.externalevents.gps.GBLocationService;
@@ -1839,6 +1843,31 @@ public class DeviceSpecificSettingsFragment extends AbstractPreferenceFragment i
                 startActivity(intent);
                 return true;
             });
+        }
+
+        final boolean typeCSupported = coordinator instanceof AbstractMoyoungDeviceCoordinator
+                && ((AbstractMoyoungDeviceCoordinator) coordinator).supportsTypeCWatchFaceInstall();
+
+        final Preference watchFaceStore = findPreference(MoyoungConstants.PREF_MOYOUNG_WATCH_FACE_STORE);
+        if (watchFaceStore != null) {
+            watchFaceStore.setVisible(typeCSupported);
+            if (typeCSupported) {
+                watchFaceStore.setOnPreferenceClickListener(preference -> {
+                    startActivity(MoyoungWatchFaceStoreActivity.createIntent(requireContext(), getDevice()));
+                    return true;
+                });
+            }
+        }
+
+        final Preference watchFaceDesigner = findPreference(MoyoungConstants.PREF_MOYOUNG_WATCH_FACE_DESIGNER);
+        if (watchFaceDesigner != null) {
+            watchFaceDesigner.setVisible(typeCSupported);
+            if (typeCSupported) {
+                watchFaceDesigner.setOnPreferenceClickListener(preference -> {
+                    startActivity(MoyoungWatchFaceDesignerActivity.createIntent(requireContext(), getDevice()));
+                    return true;
+                });
+            }
         }
 
         if (deviceSpecificSettingsCustomizer != null) {
