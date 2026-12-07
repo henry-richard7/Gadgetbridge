@@ -44,3 +44,9 @@ Verified on physical **Fire-Boltt Beast Pro (`BSW016`)** hardware (`MOY-GOJ3-2.3
 | Custom designer engine & renderer | [`MoyoungWatchFaceDesignerEngine.kt`](../app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/moyoung/MoyoungWatchFaceDesignerEngine.kt) |
 | Custom designer UI & preview view | [`MoyoungWatchFaceDesignerActivity.kt`](../app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/moyoung/MoyoungWatchFaceDesignerActivity.kt) |
 | Saved design preset store | [`MoyoungWatchFacePresetStore.kt`](../app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/moyoung/MoyoungWatchFacePresetStore.kt) |
+
+---
+
+## AI Disclosure
+
+In accordance with [Gadgetbridge's AI-assisted Contributions policy](../CONTRIBUTING.md#ai-assisted-contributions), AI tools were used to assist with drafting, refactoring, unit tests, and generating this documentation for the MoYoung / Da Fit watch face store, Type C binary builder, and custom watch face designer. All changes were reviewed, built, and tested on physical hardware (`BSW016`) by the human contributor/author (`Henry-Richard7`), who takes full responsibility for the code and documentation.
